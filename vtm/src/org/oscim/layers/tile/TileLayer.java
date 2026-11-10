@@ -148,6 +148,32 @@ public abstract class TileLayer extends Layer implements UpdateListener {
         return mTileManager;
     }
 
+    /**
+     * Prune this layer's in-memory tile cache down to at most
+     * {@code maxTiles} tiles. Tiles farthest from the current map
+     * position are evicted first (best-effort: locked tiles are
+     * deferred). Call on the map/main thread.
+     */
+    public void pruneTileMemoryCache(int maxTiles) {
+        mTileManager.pruneTo(maxTiles);
+    }
+
+    /**
+     * Clear this layer's in-memory tile cache (tile bitmaps and GL
+     * resources). Tiles that are locked are cleared as soon as they
+     * become unlocked. Call on the map/main thread.
+     */
+    public void clearTileMemoryCache() {
+        if (mRenderer != null) {
+            synchronized (mRenderer) {
+                tileRenderer().clearTiles();
+                mTileManager.clearCache();
+            }
+        } else {
+            mTileManager.clearCache();
+        }
+    }
+
     public TileSource getTileSource() {
         return mTileSource;
     }
