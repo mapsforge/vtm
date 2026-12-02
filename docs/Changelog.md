@@ -2,6 +2,7 @@
 
 ## Next version
 
+- Fix hillshading failed tiles [#1317](https://github.com/mapsforge/vtm/pull/1317)
 - Map theme improvements
 - Minor improvements and bug fixes
 - [Solved issues](https://github.com/mapsforge/vtm/issues?q=is%3Aclosed+milestone%3A0.32.0)
