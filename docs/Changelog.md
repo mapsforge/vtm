@@ -2,7 +2,7 @@
 
 ## Next version
 
-- Enable Mapsforge additional simplification
+- Enable Mapsforge additional simplification [#1320](https://github.com/mapsforge/vtm/pull/1320)
   - `Parameters.SIMPLIFICATION_TOLERANCE`
 - Enable text label rendering correction [#1319](https://github.com/mapsforge/vtm/pull/1319)
   - `CanvasAdapter.correctTextPacking`
