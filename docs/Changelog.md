@@ -2,6 +2,8 @@
 
 ## Next version
 
+- Enable text label rendering correction [#1319](https://github.com/mapsforge/vtm/pull/1319)
+  - `CanvasAdapter.correctTextPacking`
 - Fix hillshading failed tiles [#1317](https://github.com/mapsforge/vtm/pull/1317)
 - Map theme improvements
 - Minor improvements and bug fixes

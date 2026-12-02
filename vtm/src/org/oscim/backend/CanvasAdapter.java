@@ -84,7 +84,7 @@ public abstract class CanvasAdapter {
      * texture instead, trading a possible extra texture (and thus one extra
      * GL bind + draw call) for correct rendering.
      */
-    public static boolean correctTextPacking = false;
+    public static boolean correctTextPacking = true;
 
     /**
      * The user scale.
