@@ -9,7 +9,7 @@ dependencies {
 
 android {
     namespace = 'org.oscim.app'
-    compileSdkVersion androidCompileSdk()
+    compileSdkVersion rootProject.androidCompileSdk()
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -17,10 +17,10 @@ android {
     }
 
     defaultConfig {
-        versionCode project.versionCode()
-        versionName project.versionName()
-        minSdkVersion androidMinSdk()
-        targetSdkVersion androidTargetSdk()
+        versionCode rootProject.versionCode()
+        versionName rootProject.versionName()
+        minSdkVersion rootProject.androidMinSdk()
+        targetSdkVersion rootProject.androidTargetSdk()
     }
 
     sourceSets {
