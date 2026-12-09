@@ -18,6 +18,16 @@ import java.nio.ShortBuffer;
  * always* copied after glBufferData returns...
  * - Somehow it does always copy when using Android GL bindings
  * but not when using libgdx bindings (LWJGL or AndroidGL20)
+ * <p/>
+ * By default the pool never shrinks: it keeps as many buffers as were needed
+ * within a single frame, each grown to the largest size it ever served.
+ * Use {@link #setMaxPooledBytes(int)} to bound the memory retained between
+ * frames and {@link #requestTrim()} to release all unused buffers.
+ * <p/>
+ * Note: on Android {@link ByteBuffer#allocateDirect(int)} is backed by memory
+ * counted against the Java heap limit, so a large peak-hold pool can
+ * contribute to OutOfMemoryErrors. Bounding the pool trades that memory for
+ * more allocation churn when large uploads occur.
  */
 public class NativeBufferPool extends Pool<BufferItem> {
 
@@ -44,6 +54,45 @@ public class NativeBufferPool extends Pool<BufferItem> {
             iBuffer = null;
             fBuffer = null;
         }
+    }
+
+    /**
+     * Maximum number of bytes retained by pooled (unused) buffers after a
+     * frame. {@link Integer#MAX_VALUE} (default) means unlimited.
+     */
+    private static volatile int sMaxPooledBytes = Integer.MAX_VALUE;
+
+    private static volatile boolean sTrimRequested;
+
+    /**
+     * Limit the total capacity of buffers kept in the pool between frames.
+     * Buffers in use during a frame are never affected; when released at the
+     * end of a frame, the smallest buffers are kept while their summed
+     * capacity stays within the limit and the rest are dropped so that their
+     * memory can be garbage collected. Frames that need more memory than the
+     * limit still work, but the buffers are reallocated more often.
+     * <p/>
+     * Default is unlimited (previous behaviour). May be called from any thread;
+     * takes effect at the end of the next frame.
+     *
+     * @param bytes maximum retained bytes, values &lt;= 0 retain nothing,
+     *              {@link Integer#MAX_VALUE} disables the limit.
+     */
+    public static void setMaxPooledBytes(int bytes) {
+        sMaxPooledBytes = Math.max(bytes, 0);
+    }
+
+    public static int getMaxPooledBytes() {
+        return sMaxPooledBytes;
+    }
+
+    /**
+     * Request that all unused pooled buffers are released at the end of the
+     * next frame. May be called from any thread (the actual release happens
+     * on the GL thread in {@link #releaseBuffers()}).
+     */
+    public static void requestTrim() {
+        sTrimRequested = true;
     }
 
     private BufferItem mUsedBuffers;
@@ -73,6 +122,60 @@ public class NativeBufferPool extends Pool<BufferItem> {
 
     public void releaseBuffers() {
         mUsedBuffers = releaseAll(mUsedBuffers);
+
+        boolean trim = sTrimRequested;
+        if (trim)
+            sTrimRequested = false;
+
+        int max = trim ? 0 : sMaxPooledBytes;
+        if (max != Integer.MAX_VALUE)
+            enforceLimit(max);
+    }
+
+    /**
+     * Drops pooled (unused) buffers exceeding 'max' total bytes, preferring
+     * to keep the smaller ones. Only call on GL thread after all used buffers
+     * have been released.
+     */
+    void enforceLimit(int max) {
+        // sort pooled items by ascending size
+        BufferItem sorted = null;
+        BufferItem item = mPool;
+        mPool = null;
+        while (item != null) {
+            BufferItem next = item.next;
+            item.next = null;
+            if (sorted == null || item.size < sorted.size) {
+                item.next = sorted;
+                sorted = item;
+            } else {
+                BufferItem p = sorted;
+                while (p.next != null && p.next.size <= item.size)
+                    p = p.next;
+                item.next = p.next;
+                p.next = item;
+            }
+            item = next;
+        }
+
+        // keep smallest items while within budget, drop the rest
+        long sum = 0;
+        while (sorted != null) {
+            BufferItem next = sorted.next;
+            sorted.next = null;
+            sum += sorted.size;
+            if (sum <= max) {
+                sorted.next = mPool;
+                mPool = sorted;
+            } else {
+                sorted.byteBuffer = null;
+                sorted.sBuffer = null;
+                sorted.fBuffer = null;
+                sorted.iBuffer = null;
+                sorted.size = 0;
+            }
+            sorted = next;
+        }
     }
 
     /**

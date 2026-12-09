@@ -296,6 +296,24 @@ public class MapRenderer {
         rerender = true;
     }
 
+    /**
+     * Limit the memory retained by the temporary native buffer pool between
+     * frames, see {@link NativeBufferPool#setMaxPooledBytes(int)}.
+     * Default is unlimited. Callable from any thread.
+     */
+    public static void setMaxPooledBufferBytes(int bytes) {
+        NativeBufferPool.setMaxPooledBytes(bytes);
+    }
+
+    /**
+     * Release all unused buffers of the native buffer pool at the end of the
+     * next frame (e.g. when the app goes to background or under memory
+     * pressure). Callable from any thread; the release runs on the GL thread.
+     */
+    public static void trimNativeBufferPool() {
+        NativeBufferPool.requestTrim();
+    }
+
     public static FloatBuffer getFloatBuffer(int size) {
         return mBufferPool.getFloatBuffer(size);
     }
