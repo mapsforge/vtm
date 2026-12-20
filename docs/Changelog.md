@@ -2,11 +2,13 @@
 
 ## Next version
 
+- Opt-in retention limit and trim for NativeBufferPool [#1324](https://github.com/mapsforge/vtm/pull/1324)
+- Layer and map prune/clear of the in-memory tile cache [#1326](https://github.com/mapsforge/vtm/pull/1326)
+- Fix hillshading caching corrupt tiles [#1317](https://github.com/mapsforge/vtm/pull/1317)
 - Enable Mapsforge additional simplification [#1320](https://github.com/mapsforge/vtm/pull/1320)
   - `Parameters.SIMPLIFICATION_TOLERANCE`
 - Enable text label rendering correction [#1319](https://github.com/mapsforge/vtm/pull/1319)
   - `CanvasAdapter.correctTextPacking`
-- Fix hillshading failed tiles [#1317](https://github.com/mapsforge/vtm/pull/1317)
 - Map theme improvements
 - Minor improvements and bug fixes
 - [Solved issues](https://github.com/mapsforge/vtm/issues?q=is%3Aclosed+milestone%3A0.32.0)
