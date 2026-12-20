@@ -3,6 +3,7 @@
  * Copyright 2016-2021 devemux86
  * Copyright 2017 Longri
  * Copyright 2018 Gustl22
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -78,6 +79,9 @@ import static org.oscim.renderer.MapRenderer.*;
  * - see addLine hack otherwise.
  */
 public final class LineTexBucket extends LineBucket {
+
+    /* scale of the line offset, relative to scale */
+    public float dyScale = 1;
 
     public int evenQuads;
     public int oddQuads;
@@ -235,7 +239,7 @@ public final class LineTexBucket extends LineBucket {
     }
 
     static class Shader extends GLShader {
-        int uMVP, uColor, uWidth, uBgColor, uMode;
+        int uMVP, uColor, uWidth, uDy, uBgColor, uMode;
         int uPatternWidth, uPatternScale;
         int aPos0, aPos1, aLen0, aLen1, aFlip;
 
@@ -247,6 +251,7 @@ public final class LineTexBucket extends LineBucket {
 
             uColor = getUniform("u_color");
             uWidth = getUniform("u_width");
+            uDy = getUniform("u_dy");
             uBgColor = getUniform("u_bgcolor");
             uMode = getUniform("u_mode");
 
@@ -401,6 +406,7 @@ public final class LineTexBucket extends LineBucket {
 
                 /* keep line width fixed */
                 gl.uniform1f(shader.uWidth, (lb.scale * line.width) / s * COORD_SCALE_BY_DIR_SCALE);
+                gl.uniform1f(shader.uDy, (lb.scale * lb.dyScale * line.dy) / s * COORD_SCALE_BY_DIR_SCALE);
 
                 /* add offset vertex */
                 int vOffset = -STRIDE;

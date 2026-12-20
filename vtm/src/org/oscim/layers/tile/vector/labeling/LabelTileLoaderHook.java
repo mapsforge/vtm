@@ -3,6 +3,7 @@
  * Copyright 2016-2019 devemux86
  * Copyright 2016 Andrey Novikov
  * Copyright 2019 marq24
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -24,6 +25,7 @@ import org.oscim.core.PointF;
 import org.oscim.core.Tile;
 import org.oscim.layers.tile.MapTile;
 import org.oscim.layers.tile.vector.VectorTileLayer.TileLoaderThemeHook;
+import org.oscim.layers.tile.vector.VectorTileLoader;
 import org.oscim.renderer.bucket.RenderBuckets;
 import org.oscim.renderer.bucket.SymbolItem;
 import org.oscim.renderer.bucket.TextItem;
@@ -65,14 +67,19 @@ public class LabelTileLoaderHook implements TileLoaderThemeHook {
 
             LabelTileData ld = get(tile);
             if (element.type == LINE) {
+                float dy = text.lineDy == 0 ? 0 : text.lineDy * VectorTileLoader.getLineScale(tile);
                 int offset = 0;
                 for (int i = 0, n = element.index.length; i < n; i++) {
                     int length = element.index[i];
                     if (length < 4)
                         break;
 
-                    WayDecorator.renderText(null, element.points, value, text,
-                            offset, length, ld);
+                    if (dy == 0)
+                        WayDecorator.renderText(null, element.points, value, text,
+                                offset, length, ld);
+                    else
+                        WayDecorator.renderText(null, WayDecorator.parallelPath(element.points, offset, length, dy),
+                                value, text, 0, length, ld);
                     offset += length;
                 }
             } else if (element.type == POLY) {

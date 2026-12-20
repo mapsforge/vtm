@@ -2,6 +2,7 @@
  * Copyright 2010, 2011, 2012, 2013 mapsforge.org
  * Copyright 2013 Hannes Janetzek
  * Copyright 2018-2019 devemux86
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -27,6 +28,8 @@ import org.oscim.utils.geom.GeometryUtils;
 import org.oscim.utils.geom.LineClipper;
 
 public final class WayDecorator {
+
+    private static final double ANGLE_LIMIT_COS = Math.cos(Math.toRadians(170));
 
     /**
      * Mapsforge implementation.
@@ -300,6 +303,54 @@ public final class WayDecorator {
 
             i = last;
         }
+    }
+
+    /**
+     * Mapsforge implementation.
+     *
+     * @return the way moved by dy to the right of its direction (negative: left),
+     * or not moved if it has a corner sharper than 170 degrees.
+     */
+    static float[] parallelPath(float[] coordinates, int pos, int len, float dy) {
+        float[] out = new float[len];
+        // unit vector of the previous segment
+        float px = 0, py = 0;
+
+        for (int i = 0; i < len; i += 2) {
+            float x = coordinates[pos + i];
+            float y = coordinates[pos + i + 1];
+
+            // unit vector of the next segment; at the end or at a repeated point, of the previous one
+            float ux = px, uy = py;
+            if (i < len - 2) {
+                float vx = coordinates[pos + i + 2] - x;
+                float vy = coordinates[pos + i + 3] - y;
+                float a = (float) Math.sqrt(vx * vx + vy * vy);
+                if (a != 0) {
+                    ux = vx / a;
+                    uy = vy / a;
+                }
+            }
+            if (i == 0) {
+                px = ux;
+                py = uy;
+            }
+
+            float cos = ux * px + uy * py;
+            if (cos < ANGLE_LIMIT_COS) {
+                System.arraycopy(coordinates, pos, out, 0, len);
+                return out;
+            }
+
+            // intersection of the two moved segments
+            float l = dy / (1 + cos);
+            out[i] = x - l * (uy + py);
+            out[i + 1] = y + l * (ux + px);
+
+            px = ux;
+            py = uy;
+        }
+        return out;
     }
 
     private WayDecorator() {

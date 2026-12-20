@@ -9,6 +9,7 @@
  * Copyright 2018 Izumi Kawashima
  * Copyright 2019 Murray Hughes
  * Copyright 2021 eddiemuc
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -538,6 +539,7 @@ public class XmlThemeBuilder {
     private LineStyle createLine(LineStyle line, String elementName, int level, boolean isOutline, boolean hasSymbol) {
         LineBuilder<?> b = mLineBuilder.set(line);
         b.isOutline(isOutline);
+        b.symbol(hasSymbol);
         b.level(level);
         b.themeCallback(mThemeCallback);
         String src = null;
@@ -636,7 +638,7 @@ public class XmlThemeBuilder {
                 ; // no-op
 
             else if ("dy".equals(name))
-                ; // no-op
+                b.dy = Float.parseFloat(value) * mScale * mStrokeScale * CanvasAdapter.lineScale;
 
             else if ("position".equals(name))
                 ; // no-op
@@ -1124,9 +1126,11 @@ public class XmlThemeBuilder {
             } else if ("area-size".equals(name))
                 b.areaSize = Float.parseFloat(value);
 
-            else if ("dy".equals(name))
+            else if ("dy".equals(name)) {
                 // NB: minus..
                 b.dy = -Float.parseFloat(value) * mScale * CanvasAdapter.symbolScale;
+                b.lineDy = Float.parseFloat(value) * mScale * mStrokeScale * CanvasAdapter.lineScale;
+            }
 
             else if ("symbol".equals(name))
                 symbol = value;

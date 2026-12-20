@@ -1,6 +1,7 @@
 /*
  * Copyright 2013 Hannes Janetzek
  * Copyright 2016-2021 devemux86
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -515,7 +516,7 @@ public class LineBucket extends RenderBucket {
     }
 
     static class Shader extends GLShader {
-        int uMVP, uFade, uWidth, uColor, uMode, uHeight, aPos;
+        int uMVP, uFade, uWidth, uDy, uColor, uMode, uHeight, aPos;
 
         Shader(String shaderFile) {
             if (!create(shaderFile))
@@ -523,6 +524,7 @@ public class LineBucket extends RenderBucket {
             uMVP = getUniform("u_mvp");
             uFade = getUniform("u_fade");
             uWidth = getUniform("u_width");
+            uDy = getUniform("u_dy");
             uColor = getUniform("u_color");
             uMode = getUniform("u_mode");
             uHeight = getUniform("u_height");
@@ -682,6 +684,7 @@ public class LineBucket extends RenderBucket {
 
                     gl.uniform1f(uLineWidth,
                             (float) (width * COORD_SCALE_BY_DIR_SCALE));
+                    setDy(s, line, lb.scale, scale, variableScale);
 
                     /* Line-edge fade */
                     if (line.blur > 0) {
@@ -738,6 +741,7 @@ public class LineBucket extends RenderBucket {
 
                     gl.uniform1f(uLineWidth,
                             (float) (width * COORD_SCALE_BY_DIR_SCALE));
+                    setDy(s, core, ref.scale, scale, variableScale);
 
                     /* Line-edge fade */
                     if (line.blur > 0) {
@@ -768,6 +772,12 @@ public class LineBucket extends RenderBucket {
             }
 
             return b;
+        }
+
+        /* offset scaled like the line width */
+        private static void setDy(Shader s, LineStyle line, float bucketScale, float scale, double variableScale) {
+            double dy = line.fixed ? line.dy / scale : bucketScale * line.dy / variableScale;
+            gl.uniform1f(s.uDy, (float) (dy * COORD_SCALE_BY_DIR_SCALE));
         }
     }
 }

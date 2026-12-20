@@ -5,6 +5,8 @@ uniform mat4 u_mvp;
 uniform vec4 u_color;
 uniform float u_pscale;
 uniform float u_width;
+// offset to the right of the line direction, same scale as u_width
+uniform float u_dy;
 attribute vec4 a_pos0; // x:posX, y:posY, z:extrusX, w:extrusY
 attribute vec4 a_pos1;
 attribute vec2 a_len0; // x:lineLength, y:unused
@@ -16,11 +18,11 @@ void main() {
     vec4 pos;
     if (a_flip == 0.0) {
         //    vec2 dir = u_width * a_pos0.zw;
-        pos = vec4(a_pos0.xy + (u_width * a_pos0.zw), 0.0, 1.0);
+        pos = vec4(a_pos0.xy + ((u_width + u_dy) * a_pos0.zw), 0.0, 1.0);
         v_st = vec2(a_len0.x / u_pscale, 1.0);
     } else {
         //    vec2 dir = u_width * a_pos1.zw;
-        pos = vec4(a_pos1.xy - (u_width * a_pos1.zw), 0.0, 1.0);
+        pos = vec4(a_pos1.xy - ((u_width - u_dy) * a_pos1.zw), 0.0, 1.0);
         v_st = vec2(a_len1.x / u_pscale, -1.0);
     }
     gl_Position = u_mvp * pos;
