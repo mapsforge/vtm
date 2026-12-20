@@ -2,6 +2,7 @@
  * Copyright 2010, 2011, 2012, 2013 mapsforge.org
  * Copyright 2013 Hannes Janetzek
  * Copyright 2018-2019 devemux86
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -76,6 +77,8 @@ public final class WayDecorator {
                         s.set(x, y, symbol.bitmap, theta, symbol.billboard);
                     else
                         s.set(x, y, symbol.texture, theta, symbol.billboard);
+                    s.priority = symbol.priority;
+                    s.order = symbol.order;
                     ld.symbols.push(s);
                 }
 

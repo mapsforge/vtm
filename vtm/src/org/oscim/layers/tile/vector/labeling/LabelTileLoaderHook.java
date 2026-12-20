@@ -3,6 +3,7 @@
  * Copyright 2016-2019 devemux86
  * Copyright 2016 Andrey Novikov
  * Copyright 2019 marq24
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -174,6 +175,8 @@ public class LabelTileLoaderHook implements TileLoaderThemeHook {
                     it.set(x, y, symbol.bitmap, true);
                 else
                     it.set(x, y, symbol.texture, true);
+                it.priority = symbol.priority;
+                it.order = symbol.order;
                 ld.symbols.push(it);
             } else if (element.type == POINT) {
                 for (int i = 0, n = element.getNumPoints(); i < n; i++) {
@@ -184,6 +187,8 @@ public class LabelTileLoaderHook implements TileLoaderThemeHook {
                         it.set(p.x, p.y, symbol.bitmap, true);
                     else
                         it.set(p.x, p.y, symbol.texture, true);
+                    it.priority = symbol.priority;
+                    it.order = symbol.order;
                     ld.symbols.push(it);
                 }
             }
