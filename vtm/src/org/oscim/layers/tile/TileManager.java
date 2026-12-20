@@ -193,32 +193,43 @@ public class TileManager {
         }
     }
 
-    public void init() {
-        if (mCurrentTiles != null)
-            mCurrentTiles.releaseTiles();
+    /**
+     * Clear all cached tiles: releases tile bitmaps and GL resources.
+     * Tiles that are locked (in use by the renderer or a loader) are
+     * marked {@code DEADBEEF} and cleared when they become unlocked.
+     */
+    public void clearCache() {
+        synchronized (mTilelock) {
+            if (mCurrentTiles != null)
+                mCurrentTiles.releaseTiles();
 
-        mIndex.drop();
+            mIndex.drop();
 
-        /* Pass VBOs and VertexItems back to pools */
-        for (int i = 0; i < mTilesEnd; i++) {
-            MapTile t = mTiles[i];
-            if (t == null)
-                continue;
+            /* Pass VBOs and VertexItems back to pools */
+            for (int i = 0; i < mTilesEnd; i++) {
+                MapTile t = mTiles[i];
+                if (t == null)
+                    continue;
 
-            /* Check if tile is used by another thread */
-            if (!t.isLocked())
-                t.clear();
+                /* Check if tile is used by another thread */
+                if (!t.isLocked())
+                    t.clear();
 
-            /* In case the tile is still loading or used by
-             * another thread: clear when returned from loader
-             * or becomes unlocked */
-            t.setState(DEADBEEF);
+                /* In case the tile is still loading or used by
+                 * another thread: clear when returned from loader
+                 * or becomes unlocked */
+                t.setState(DEADBEEF);
+            }
+
+            /* clear references to cached MapTiles */
+            Arrays.fill(mTiles, null);
+            mTilesEnd = 0;
+            mTilesCount = 0;
         }
+    }
 
-        /* clear references to cached MapTiles */
-        Arrays.fill(mTiles, null);
-        mTilesEnd = 0;
-        mTilesCount = 0;
+    public void init() {
+        clearCache();
 
         /* Set up TileSet large enough to hold current tiles.
          * Use screen size as workaround for blank tiles in #520. */
@@ -228,6 +239,25 @@ public class TileManager {
 
         mNewTiles = new TileSet(numTiles);
         mCurrentTiles = new TileSet(numTiles);
+    }
+
+    /**
+     * Evict tiles from the in-memory cache until at most {@code maxTiles}
+     * remain. Tiles farthest from the current map position are removed
+     * first. Locked (in-use) tiles are deferred, so the new size is
+     * reached best-effort. Call on the map/main thread.
+     */
+    public void pruneTo(int maxTiles) {
+        if (maxTiles < 0)
+            return;
+        int remove = mTilesCount - maxTiles;
+        if (remove <= 0)
+            return;
+        MapPosition pos = new MapPosition();
+        mViewport.getMapPosition(pos);
+        synchronized (mTilelock) {
+            limitCache(pos, remove, true);
+        }
     }
 
     /**
@@ -507,6 +537,10 @@ public class TileManager {
     }
 
     private void limitCache(MapPosition pos, int remove) {
+        limitCache(pos, remove, false);
+    }
+
+    private void limitCache(MapPosition pos, int remove, boolean force) {
         MapTile[] tiles = mTiles;
 
         /* count tiles that have new data */
@@ -535,7 +569,7 @@ public class TileManager {
             }
         }
 
-        if ((remove < CACHE_CLEAR_THRESHOLD) && (newTileCnt < MAX_TILES_IN_QUEUE))
+        if (!force && (remove < CACHE_CLEAR_THRESHOLD) && (newTileCnt < MAX_TILES_IN_QUEUE))
             return;
 
         updateDistances(tiles, mTilesEnd, pos);

@@ -304,6 +304,49 @@ public abstract class Map implements TaskQueue {
     }
 
     /**
+     * Prune the in-memory tile caches of all tile layers to at most
+     * {@code maxTiles} tiles each. Tiles farthest from the current map
+     * position are evicted first. May be called from any thread - the
+     * request is handled on the main thread.
+     */
+    public void pruneTileMemoryCache(final int maxTiles) {
+        if (ThreadUtils.isMainThread()) {
+            for (Layer layer : mLayers) {
+                if (layer instanceof TileLayer)
+                    ((TileLayer) layer).pruneTileMemoryCache(maxTiles);
+            }
+        } else {
+            post(new Runnable() {
+                @Override
+                public void run() {
+                    pruneTileMemoryCache(maxTiles);
+                }
+            });
+        }
+    }
+
+    /**
+     * Clear the in-memory tile caches of all tile layers (tile bitmaps
+     * and GL resources). May be called from any thread - the request is
+     * handled on the main thread.
+     */
+    public void clearTileMemoryCache() {
+        if (ThreadUtils.isMainThread()) {
+            for (Layer layer : mLayers) {
+                if (layer instanceof TileLayer)
+                    ((TileLayer) layer).clearTileMemoryCache();
+            }
+        } else {
+            post(new Runnable() {
+                @Override
+                public void run() {
+                    clearTileMemoryCache();
+                }
+            });
+        }
+    }
+
+    /**
      * Set {@link MapPosition} of {@link Viewport} and trigger a redraw.
      */
     public void setMapPosition(final MapPosition mapPosition) {
