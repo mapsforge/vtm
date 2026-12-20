@@ -123,13 +123,18 @@ public class NativeBufferPool extends Pool<BufferItem> {
     public void releaseBuffers() {
         mUsedBuffers = releaseAll(mUsedBuffers);
 
-        boolean trim = sTrimRequested;
-        if (trim)
+        /* one-shot trim: release all unused buffers */
+        if (sTrimRequested) {
             sTrimRequested = false;
+            enforceLimit(0);
+            return;
+        }
 
-        int max = trim ? 0 : sMaxPooledBytes;
-        if (max != Integer.MAX_VALUE)
-            enforceLimit(max);
+        /* retention cap, disabled by default */
+        int max = sMaxPooledBytes;
+        if (max == Integer.MAX_VALUE)
+            return;
+        enforceLimit(max);
     }
 
     /**
