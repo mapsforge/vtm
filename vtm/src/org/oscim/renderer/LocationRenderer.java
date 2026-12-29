@@ -4,6 +4,7 @@
  * Copyright 2016-2019 devemux86
  * Copyright 2016 ocsike
  * Copyright 2017 Mathieu De Brito
+ * Copyright 2026 Samuele Cornia
  *
  * This program is free software: you can redistribute it and/or modify it under the
  * terms of the GNU Lesser General Public License as published by the Free Software
@@ -81,6 +82,7 @@ public class LocationRenderer extends LayerRenderer {
     private final Point mLocation = new Point(Double.NaN, Double.NaN);
     private double mRadius;
     private int mShowAccuracyZoom = SHOW_ACCURACY_ZOOM;
+    private boolean mShowOutside = true;
 
     public LocationRenderer(Map map, Layer layer) {
         this(map, layer, CanvasAdapter.getScale());
@@ -123,6 +125,13 @@ public class LocationRenderer extends LayerRenderer {
 
     public void setShowAccuracyZoom(int showAccuracyZoom) {
         mShowAccuracyZoom = showAccuracyZoom;
+    }
+
+    /**
+     * Show the pulsing indicator at the screen edge when the location is outside the screen.
+     */
+    public void setShowOutside(boolean showOutside) {
+        mShowOutside = showOutside;
     }
 
     public void animate(boolean enable) {
@@ -234,6 +243,11 @@ public class LocationRenderer extends LayerRenderer {
 
     @Override
     public void render(GLViewport v) {
+
+        if (!mLocationIsVisible && !mShowOutside) {
+            animate(false);
+            return;
+        }
 
         GLState.useProgram(mShaderProgram);
         GLState.blend(true);
