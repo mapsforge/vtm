@@ -1278,9 +1278,12 @@ public class XmlThemeBuilder {
         else
             b = mSymbolBuilder.from(style);
         b.themeCallback(mThemeCallback);
-        if (style == null)
-            b.priority = DEFAULT_PRIORITY;
         b.order = ++mSymbolOrder;
+
+        if (mTheme.isMapsforgeTheme()) {
+            // Reset default priority
+            b.priority = DEFAULT_PRIORITY;
+        }
 
         for (int i = 0, n = mPullParser.getAttributeCount(); i < n; ++i) {
             String name = mPullParser.getAttributeName(i);
@@ -1332,7 +1335,8 @@ public class XmlThemeBuilder {
                 b.priority = Integer.parseInt(value);
 
                 if (mTheme.isMapsforgeTheme()) {
-                    // same conversion as captions: VTM lower = more important
+                    // Mapsforge: higher priorities are more important (0 = default priority)
+                    // VTM: lower priorities are more important (0 = highest priority)
                     b.priority = FastMath.clamp(DEFAULT_PRIORITY - b.priority, 0, Integer.MAX_VALUE);
                 }
 
