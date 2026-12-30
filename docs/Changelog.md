@@ -2,9 +2,13 @@
 
 ## Next version
 
+- Render themes: dy for line, pathText and lineSymbol [#1329](https://github.com/mapsforge/vtm/pull/1329)
+- Render themes: symbol priority [#1330](https://github.com/mapsforge/vtm/pull/1330)
 - Opt-in retention limit and trim for NativeBufferPool [#1324](https://github.com/mapsforge/vtm/pull/1324)
 - Layer and map prune/clear of the in-memory tile cache [#1326](https://github.com/mapsforge/vtm/pull/1326)
 - Fix hillshading caching corrupt tiles [#1317](https://github.com/mapsforge/vtm/pull/1317)
+- Location option to hide the indicator outside the screen [#1331](https://github.com/mapsforge/vtm/pull/1331)
+- Wrap destination longitude when crossing the antimeridian [#1332](https://github.com/mapsforge/vtm/pull/1332)
 - Enable Mapsforge additional simplification [#1320](https://github.com/mapsforge/vtm/pull/1320)
   - `Parameters.SIMPLIFICATION_TOLERANCE`
 - Enable text label rendering correction [#1319](https://github.com/mapsforge/vtm/pull/1319)
