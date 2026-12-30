@@ -2,6 +2,7 @@
  * Copyright 2012 Hannes Janetzek
  * Copyright 2016-2017 devemux86
  * Copyright 2017 Longri
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -48,20 +49,37 @@ public final class SymbolBucket extends TextureBucket {
     }
 
     /* TODO move sorting items to 'prepare' */
+    /**
+     * Items with the same bitmap are kept together (one draw each). A new bitmap goes in
+     * drawing order: lower priority (higher value) first, equal priority by theme order.
+     */
     public void addSymbol(SymbolItem item) {
 
         /* needed to calculate 'sbuf' size for compile */
         numVertices += VERTICES_PER_SPRITE;
 
-        for (SymbolItem it : mSymbols) {
+        SymbolItem prev = null;
+        boolean below = true;
+        for (SymbolItem it = mSymbols.head(); it != null; it = it.next) {
             if (it.bitmap == item.bitmap) {
                 /* insert after same bitmap */
                 item.next = it.next;
                 it.next = item;
                 return;
             }
+            /* compare only the first item of each bitmap */
+            if (below && (prev == null || prev.bitmap != it.bitmap))
+                below = it.priority > item.priority
+                        || (it.priority == item.priority && it.order <= item.order);
+            if (below)
+                prev = it;
         }
-        mSymbols.push(item);
+        if (prev == null) {
+            mSymbols.push(item);
+        } else {
+            item.next = prev.next;
+            prev.next = item;
+        }
     }
 
     public void pushSymbol(SymbolItem item) {

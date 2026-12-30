@@ -4,6 +4,7 @@
  * Copyright 2016-2019 devemux86
  * Copyright 2017 Longri
  * Copyright 2020 Andrey Novikov
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -47,6 +48,11 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
     public final float repeatGap;
     public final boolean rotate;
 
+    /* lower is more important, drawn on top */
+    public final int priority;
+    /* position in the theme, breaks priority ties (later on top) */
+    public final int order;
+
     public SymbolStyle(Bitmap bitmap) {
         this(bitmap, null, 0);
     }
@@ -73,6 +79,9 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
         this.repeatStart = REPEAT_START_DEFAULT * CanvasAdapter.getScale();
         this.repeatGap = REPEAT_GAP_DEFAULT * CanvasAdapter.getScale();
         this.rotate = true;
+
+        this.priority = Integer.MAX_VALUE;
+        this.order = 0;
     }
 
     public SymbolStyle(SymbolBuilder<?> b) {
@@ -91,6 +100,9 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
         this.repeatStart = b.repeatStart;
         this.repeatGap = b.repeatGap;
         this.rotate = b.rotate;
+
+        this.priority = b.priority;
+        this.order = b.order;
     }
 
     @Override
@@ -132,6 +144,9 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
         public float repeatGap;
         public boolean rotate;
 
+        public int priority;
+        public int order;
+
         public SymbolBuilder() {
         }
 
@@ -152,6 +167,9 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             this.repeatStart = other.repeatStart;
             this.repeatGap = other.repeatGap;
             this.rotate = other.rotate;
+
+            this.priority = other.priority;
+            this.order = other.order;
 
             return self();
         }
@@ -175,6 +193,9 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             this.repeatStart = symbol.repeatStart;
             this.repeatGap = symbol.repeatGap;
             this.rotate = symbol.rotate;
+
+            this.priority = symbol.priority;
+            this.order = symbol.order;
 
             return self();
         }
@@ -239,6 +260,16 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             return self();
         }
 
+        public T priority(int priority) {
+            this.priority = priority;
+            return self();
+        }
+
+        public T order(int order) {
+            this.order = order;
+            return self();
+        }
+
         public T reset() {
             cat = null;
 
@@ -256,6 +287,9 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             repeatStart = REPEAT_START_DEFAULT * CanvasAdapter.getScale();
             repeatGap = REPEAT_GAP_DEFAULT * CanvasAdapter.getScale();
             rotate = true;
+
+            priority = Integer.MAX_VALUE;
+            order = 0;
 
             return self();
         }

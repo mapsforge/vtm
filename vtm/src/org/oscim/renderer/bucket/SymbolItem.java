@@ -2,6 +2,7 @@
  * Copyright 2012 Hannes Janetzek
  * Copyright 2017 Longri
  * Copyright 2017 devemux86
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -40,6 +41,8 @@ public class SymbolItem extends Inlist<SymbolItem> {
             it.texRegion = null;
             it.offset = null;
             it.rotation = 0;
+            it.priority = 0;
+            it.order = 0;
             return true;
         }
     };
@@ -52,6 +55,9 @@ public class SymbolItem extends Inlist<SymbolItem> {
     public Bitmap bitmap;
     public PointF offset;
     public float rotation;
+    /* drawing order, see SymbolBucket.addSymbol */
+    public int priority;
+    public int order;
 
     public void set(float x, float y, TextureRegion texture, boolean billboard) {
         set(x, y, texture, 0, billboard);

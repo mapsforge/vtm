@@ -160,6 +160,7 @@ public class XmlThemeBuilder {
     private final ExtrusionBuilder<?> mExtrusionBuilder = ExtrusionStyle.builder();
     private final LineBuilder<?> mLineBuilder = LineStyle.builder();
     private final SymbolBuilder<?> mSymbolBuilder = SymbolStyle.builder();
+    private int mSymbolOrder;
     private final TextBuilder<?> mTextBuilder = TextStyle.builder();
 
     private RuleBuilder mCurrentRule;
@@ -1281,6 +1282,12 @@ public class XmlThemeBuilder {
         else
             b = mSymbolBuilder.from(style);
         b.themeCallback(mThemeCallback);
+        b.order = ++mSymbolOrder;
+
+        if (mTheme.isMapsforgeTheme()) {
+            // Reset default priority
+            b.priority = DEFAULT_PRIORITY;
+        }
 
         for (int i = 0, n = mPullParser.getAttributeCount(); i < n; ++i) {
             String name = mPullParser.getAttributeName(i);
@@ -1328,10 +1335,16 @@ public class XmlThemeBuilder {
             else if ("display".equals(name))
                 ; // no-op
 
-            else if ("priority".equals(name))
-                ; // no-op
+            else if ("priority".equals(name)) {
+                b.priority = Integer.parseInt(value);
 
-            else
+                if (mTheme.isMapsforgeTheme()) {
+                    // Mapsforge: higher priorities are more important (0 = default priority)
+                    // VTM: lower priorities are more important (0 = highest priority)
+                    b.priority = FastMath.clamp(DEFAULT_PRIORITY - b.priority, 0, Integer.MAX_VALUE);
+                }
+
+            } else
                 logUnknownAttribute(elementName, name, value, i);
         }
 
