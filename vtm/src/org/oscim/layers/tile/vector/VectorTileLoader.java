@@ -1,6 +1,7 @@
 /*
  * Copyright 2012-2014 Hannes Janetzek
  * Copyright 2016-2022 devemux86
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -90,6 +91,20 @@ public class VectorTileLoader extends TileLoader implements RenderStyle.Callback
             mTileDataSource.cancel();
     }
 
+    /**
+     * @return the scale of the line width and offset on the tile.
+     */
+    public static float getLineScale(MapTile tile) {
+        float scale = (float) Math.pow(STROKE_INCREASE, tile.zoomLevel - STROKE_MIN_ZOOM);
+        if (scale < 1)
+            scale = 1;
+
+        /* account for area changes with latitude */
+        double lat = MercatorProjection.toLatitude(tile.y);
+        /* scale line width relative to latitude + PI * thumb */
+        return scale * (0.4f + 0.6f * ((float) Math.sin(Math.abs(lat) * (Math.PI / 180))));
+    }
+
     @Override
     public boolean loadTile(MapTile tile) {
 
@@ -105,14 +120,7 @@ public class VectorTileLoader extends TileLoader implements RenderStyle.Callback
 
         //mTileLayer.getLoaderHooks();
 
-        /* account for area changes with latitude */
-        double lat = MercatorProjection.toLatitude(tile.y);
-        mLineScale = (float) Math.pow(STROKE_INCREASE, tile.zoomLevel - STROKE_MIN_ZOOM);
-        if (mLineScale < 1)
-            mLineScale = 1;
-
-        /* scale line width relative to latitude + PI * thumb */
-        mLineScale *= 0.4f + 0.6f * ((float) Math.sin(Math.abs(lat) * (Math.PI / 180)));
+        mLineScale = getLineScale(tile);
         mBuckets = new RenderBuckets();
         tile.data = mBuckets;
 
@@ -268,6 +276,7 @@ public class VectorTileLoader extends TileLoader implements RenderStyle.Callback
             if (lb.line == null) {
                 lb.line = line;
                 lb.scale = line.fixed ? 1 : mLineScale;
+                lb.dyScale = line.fixed && line.symbol ? mLineScale : 1;
                 lb.setExtents(-16, Tile.SIZE + 16);
             }
             //if (lb.line == null) {

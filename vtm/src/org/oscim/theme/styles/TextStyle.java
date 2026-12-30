@@ -2,6 +2,7 @@
  * Copyright 2013 Hannes Janetzek
  * Copyright 2016-2019 devemux86
  * Copyright 2016 Andrey Novikov
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -37,6 +38,7 @@ public final class TextStyle extends RenderStyle<TextStyle> {
         public String textKey;
         public boolean caption;
         public float dy;
+        public float lineDy;
         public int priority;
         public float areaSize;
         public Bitmap bitmap;
@@ -66,6 +68,7 @@ public final class TextStyle extends RenderStyle<TextStyle> {
             strokeColor = Color.BLACK;
             strokeWidth = 0;
             dy = 0;
+            lineDy = 0;
 
             symbolWidth = 0;
             symbolHeight = 0;
@@ -109,6 +112,11 @@ public final class TextStyle extends RenderStyle<TextStyle> {
 
         public T offsetY(float dy) {
             this.dy = dy;
+            return self();
+        }
+
+        public T lineDy(float lineDy) {
+            this.lineDy = lineDy;
             return self();
         }
 
@@ -183,6 +191,7 @@ public final class TextStyle extends RenderStyle<TextStyle> {
             strokeColor = other.strokeColor;
             strokeWidth = other.strokeWidth;
             dy = other.dy;
+            lineDy = other.lineDy;
 
             symbolWidth = other.symbolWidth;
             symbolHeight = other.symbolHeight;
@@ -202,6 +211,7 @@ public final class TextStyle extends RenderStyle<TextStyle> {
             this.textKey = text.textKey;
             this.caption = text.caption;
             this.dy = text.dy;
+            this.lineDy = text.lineDy;
             this.priority = text.priority;
             this.areaSize = text.areaSize;
             this.bitmap = text.bitmap;
@@ -232,6 +242,7 @@ public final class TextStyle extends RenderStyle<TextStyle> {
         this.textKey = b.textKey;
         this.caption = b.caption;
         this.dy = b.dy;
+        this.lineDy = b.lineDy;
         this.priority = b.priority;
         this.areaSize = b.areaSize;
         this.bitmap = b.bitmap;
@@ -283,6 +294,8 @@ public final class TextStyle extends RenderStyle<TextStyle> {
 
     public final boolean caption;
     public final float dy;
+    /* offset of a text along a way, right of its direction (negative: left) */
+    public final float lineDy;
     public final int priority;
     public final float areaSize;
 

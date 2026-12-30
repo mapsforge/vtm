@@ -3,6 +3,7 @@
  * Copyright 2013 Hannes Janetzek
  * Copyright 2016-2019 devemux86
  * Copyright 2017 Longri
+ * Copyright 2026 Samuele Cornia
  *
  * This file is part of the OpenScienceMap project (http://www.opensciencemap.org).
  *
@@ -34,6 +35,10 @@ public final class LineStyle extends RenderStyle<LineStyle> {
     private final int level;
     public final String style;
     public final float width;
+    /* offset of the line, right of its direction (negative: left) */
+    public final float dy;
+    /* line symbol: its size is fixed, but its dy is scaled with the lines */
+    public final boolean symbol;
     public final int color;
     public final Cap cap;
     public final boolean outline;
@@ -86,6 +91,8 @@ public final class LineStyle extends RenderStyle<LineStyle> {
         this.cap = cap;
         this.color = color;
         this.width = width;
+        this.dy = 0;
+        this.symbol = false;
         this.fixed = fixed;
         this.strokeIncrease = strokeIncrease;
 
@@ -116,6 +123,8 @@ public final class LineStyle extends RenderStyle<LineStyle> {
         this.level = b.level;
         this.style = b.style;
         this.width = b.strokeWidth;
+        this.dy = b.dy;
+        this.symbol = b.symbol;
         this.color = b.themeCallback != null ? b.themeCallback.getColor(this, b.fillColor) : b.fillColor;
         this.cap = b.cap;
         this.outline = b.outline;
@@ -157,6 +166,8 @@ public final class LineStyle extends RenderStyle<LineStyle> {
         public Cap cap;
         public boolean outline;
         public boolean fixed;
+        public float dy;
+        public boolean symbol;
         public double strokeIncrease;
         public int fadeScale;
         public float blur;
@@ -190,6 +201,8 @@ public final class LineStyle extends RenderStyle<LineStyle> {
             this.level = line.level;
             this.style = line.style;
             this.strokeWidth = line.width;
+            this.dy = line.dy;
+            this.symbol = line.symbol;
             this.fillColor = themeCallback != null ? themeCallback.getColor(line, line.color) : line.color;
             this.cap = line.cap;
             this.outline = line.outline;
@@ -273,6 +286,16 @@ public final class LineStyle extends RenderStyle<LineStyle> {
             return self();
         }
 
+        public T dy(float dy) {
+            this.dy = dy;
+            return self();
+        }
+
+        public T symbol(boolean symbol) {
+            this.symbol = symbol;
+            return self();
+        }
+
         public T heightOffset(float heightOffset) {
             this.heightOffset = heightOffset;
             return self();
@@ -326,6 +349,8 @@ public final class LineStyle extends RenderStyle<LineStyle> {
             cap = Cap.ROUND;
             outline = false;
             strokeWidth = 1;
+            dy = 0;
+            symbol = false;
             fixed = false;
             strokeIncrease = 1;
 
