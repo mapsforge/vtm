@@ -153,7 +153,8 @@ public class GeoPoint implements Comparable<GeoPoint>, Serializable {
         double lambda2 = lambda1 + Math.atan2(Math.sin(theta) * Math.sin(delta) * Math.cos(phi1),
                 Math.cos(delta) - Math.sin(phi1) * Math.sin(phi2));
 
-        return new GeoPoint(Math.toDegrees(phi2), Math.toDegrees(lambda2));
+        // Wrap destinations across the antimeridian into [-180, 180].
+        return new GeoPoint(Math.toDegrees(phi2), Math.IEEEremainder(Math.toDegrees(lambda2), 360));
     }
 
     /**
