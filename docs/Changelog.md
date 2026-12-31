@@ -9,6 +9,10 @@
 - Fix hillshading caching corrupt tiles [#1317](https://github.com/mapsforge/vtm/pull/1317)
 - Location option to hide the indicator outside the screen [#1331](https://github.com/mapsforge/vtm/pull/1331)
 - Wrap destination longitude when crossing the antimeridian [#1332](https://github.com/mapsforge/vtm/pull/1332)
+- Mapsforge fix clipping of maps inside a tile [#1333](https://github.com/mapsforge/vtm/pull/1333)
+- Desktop: fix memory leak of SVG symbols [#1334](https://github.com/mapsforge/vtm/pull/1334)
+- MVT simplification parameter [#1336](https://github.com/mapsforge/vtm/pull/1336)
+  - `Parameters.SIMPLIFICATION_TOLERANCE_MVT`
 - Enable Mapsforge additional simplification [#1320](https://github.com/mapsforge/vtm/pull/1320)
   - `Parameters.SIMPLIFICATION_TOLERANCE`
 - Enable text label rendering correction [#1319](https://github.com/mapsforge/vtm/pull/1319)
