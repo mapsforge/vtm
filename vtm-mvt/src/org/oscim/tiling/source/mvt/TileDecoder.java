@@ -179,10 +179,10 @@ public class TileDecoder implements ITileDecoder {
     }
 
     private Geometry simplify(Geometry geometry, int zoomLevel) {
-        if (Parameters.SIMPLIFICATION_TOLERANCE > 0
+        if (Parameters.SIMPLIFICATION_TOLERANCE_MVT > 0
                 && zoomLevel >= SIMPLIFICATION_MIN_ZOOM && zoomLevel <= SIMPLIFICATION_MAX_ZOOM) {
-            if (!mMapElement.tags.contains(Parameters.SIMPLIFICATION_EXCEPTIONS))
-                return TopologyPreservingSimplifier.simplify(geometry, Parameters.SIMPLIFICATION_TOLERANCE * 10);
+            if (!mMapElement.tags.contains(Parameters.SIMPLIFICATION_EXCEPTIONS_MVT))
+                return TopologyPreservingSimplifier.simplify(geometry, Parameters.SIMPLIFICATION_TOLERANCE_MVT);
         }
         return geometry;
     }

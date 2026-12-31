@@ -93,15 +93,26 @@ public final class Parameters {
     public static boolean POT_TEXTURES = false;
 
     /**
-     * Simplification exceptions.
+     * Simplification exceptions (Mapsforge).
      */
     public static final Set<Tag> SIMPLIFICATION_EXCEPTIONS = new HashSet<>();
 
     /**
-     * Reduce points on-the-fly while reading from vector maps.
+     * Simplification exceptions (MVT).
+     */
+    public static final Set<Tag> SIMPLIFICATION_EXCEPTIONS_MVT = new HashSet<>();
+
+    /**
+     * Reduce points on-the-fly while reading from vector maps (Mapsforge).
      * e.g. 0 (no simplification), 2, 4, ...
      */
     public static int SIMPLIFICATION_TOLERANCE = 4;
+
+    /**
+     * Reduce points on-the-fly while reading from vector maps (MVT).
+     * e.g. 0 (no simplification), 2, 4, ...
+     */
+    public static int SIMPLIFICATION_TOLERANCE_MVT = 0;
 
     /**
      * Symbol scaling mode.
