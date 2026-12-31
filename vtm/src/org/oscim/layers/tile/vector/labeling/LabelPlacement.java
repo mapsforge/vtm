@@ -539,6 +539,7 @@ public class LabelPlacement {
                 s.y = y;
                 s.billboard = ti.billboard;
                 s.rotation = ti.rotation;
+                s.scale = ti.scaled ? (float) scale : 1;
                 s.priority = ti.priority;
                 s.order = ti.order;
                 sl.addSymbol(s);
