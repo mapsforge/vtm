@@ -21,6 +21,7 @@
 package org.oscim.renderer.bucket;
 
 import org.oscim.backend.GL;
+import org.oscim.backend.canvas.Paint.Cap;
 import org.oscim.core.GeometryBuffer;
 import org.oscim.renderer.*;
 import org.oscim.theme.styles.LineStyle;
@@ -65,7 +66,7 @@ import static org.oscim.renderer.MapRenderer.*;
  * [2 unit] position,
  * [2 unit] extrusion,
  * [1 unit] line length
- * [1 unit] unused
+ * [1 unit] segment length, negative at the segment end
  * <p/>
  * indices, for two blocks:
  * 0, 1, 2,
@@ -200,10 +201,11 @@ public final class LineTexBucket extends LineBucket {
     private void addShortVertex(VertexData vi, short x, short y, short nx, short ny,
                                 short dx, short dy, short lineLength, int dist) {
 
-        vi.add(x, y, dx, dy, lineLength, (short) 0);
+        short length = (short) FastMath.clamp(dist, 1, Short.MAX_VALUE);
+        vi.add(x, y, dx, dy, lineLength, length);
 
         vi.seek(6);
-        vi.add(nx, ny, dx, dy, (short) (lineLength + dist), (short) 0);
+        vi.add(nx, ny, dx, dy, (short) (lineLength + dist), (short) -length);
 
         if (evenSegment) {
             /* go to second segment */
@@ -239,8 +241,8 @@ public final class LineTexBucket extends LineBucket {
     }
 
     static class Shader extends GLShader {
-        int uMVP, uColor, uWidth, uDy, uBgColor, uMode;
-        int uPatternWidth, uPatternScale;
+        int uMVP, uColor, uWidth, uDy, uCap, uBgColor, uMode;
+        int uPatternWidth, uPatternScale, uPatternLength;
         int aPos0, aPos1, aLen0, aLen1, aFlip;
 
         Shader(String shaderFile) {
@@ -251,16 +253,18 @@ public final class LineTexBucket extends LineBucket {
 
             uColor = getUniform("u_color");
             uWidth = getUniform("u_width");
+            uCap = getUniform("u_cap");
             uDy = getUniform("u_dy");
             uBgColor = getUniform("u_bgcolor");
             uMode = getUniform("u_mode");
 
             uPatternWidth = getUniform("u_pwidth");
             uPatternScale = getUniform("u_pscale");
+            uPatternLength = getUniform("u_plen");
 
             aPos0 = getAttrib("a_pos0"); // posX, posY, extrX, extrY
             aPos1 = getAttrib("a_pos1");
-            aLen0 = getAttrib("a_len0"); // line length, unused
+            aLen0 = getAttrib("a_len0"); // line length, segment length
             aLen1 = getAttrib("a_len1");
             aFlip = getAttrib("a_flip");
         }
@@ -343,10 +347,10 @@ public final class LineTexBucket extends LineBucket {
                     GL.REPEAT, GL.REPEAT);
         }
 
-        /* posX, posY, extrX, extrY, length, unused */
+        /* posX, posY, extrX, extrY, line length, segment length */
         private static final int STRIDE = 6 * RenderBuckets.SHORT_BYTES;
 
-        /* offset for line length, unused; skip first 4 units */
+        /* offset for line length, segment length; skip first 4 units */
         private static final int LEN_OFFSET = 4 * RenderBuckets.SHORT_BYTES;
 
         public static RenderBucket draw(RenderBucket b, GLViewport v,
@@ -386,7 +390,12 @@ public final class LineTexBucket extends LineBucket {
                 LineTexBucket lb = (LineTexBucket) b;
                 LineStyle line = lb.line.current();
 
-                if (line.dashArray != null || (line.texture != null && !line.fixed))
+                boolean caps = line.dashArray != null && line.cap != Cap.BUTT;
+                if (caps) {
+                    gl.uniform1i(shader.uMode, line.cap == Cap.ROUND ? 3 : 4);
+                    /* period in half line widths, see u_pscale and u_width */
+                    gl.uniform1f(shader.uPatternLength, line.stipple * s / ((s + 1) * line.width));
+                } else if (line.dashArray != null || (line.texture != null && !line.fixed))
                     gl.uniform1i(shader.uMode, 2);
                 else if (line.texture != null)
                     gl.uniform1i(shader.uMode, 1);
@@ -405,7 +414,9 @@ public final class LineTexBucket extends LineBucket {
                 gl.uniform1f(shader.uPatternWidth, line.stippleWidth);
 
                 /* keep line width fixed */
-                gl.uniform1f(shader.uWidth, (lb.scale * line.width) / s * COORD_SCALE_BY_DIR_SCALE);
+                float width = (lb.scale * line.width) / s * COORD_SCALE_BY_DIR_SCALE;
+                gl.uniform1f(shader.uWidth, width);
+                gl.uniform1f(shader.uCap, caps ? width : 0);
                 gl.uniform1f(shader.uDy, (lb.scale * lb.dyScale * line.dy) / s * COORD_SCALE_BY_DIR_SCALE);
 
                 /* add offset vertex */
