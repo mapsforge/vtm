@@ -246,6 +246,9 @@
         <xs:attribute name="repeat-gap" default="200" type="xs:float" use="optional" />
         <xs:attribute name="repeat-start" default="30" type="xs:float" use="optional" />
         <xs:attribute name="rotate" default="true" type="xs:boolean" use="optional" />
+
+        <!-- priority for symbol placement, 0 = highest priority -->
+        <xs:attribute name="priority" default="0" type="xs:integer" use="optional" />
     </xs:complexType>
 
     <xs:complexType name="extrusion">
