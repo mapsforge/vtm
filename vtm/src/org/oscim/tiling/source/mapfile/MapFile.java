@@ -481,27 +481,26 @@ public class MapFile implements ITileDataSource {
             /* If blocks are at a border, sometimes too less blocks are requested,
              * so the divisor for tile dimensions is increased to base tile subdivision.
              */
-            boolean isTopBorder = queryParameters.fromBaseTileY < subFileParameter.boundaryTileTop;
-            boolean isLeftBorder = queryParameters.fromBaseTileX < subFileParameter.boundaryTileLeft;
             long numSubX = queryParameters.toBaseTileX - queryParameters.fromBaseTileX;
             long numSubY = queryParameters.toBaseTileY - queryParameters.fromBaseTileY;
-            long numDifX = numSubX - numCols; // 0 except at map borders
-            long numDifY = numSubY - numRows; // 0 except at map borders
+            // Position of the first block within the tile, 0 except at the left and top map border
+            long offsetX = queryParameters.fromBlockX + subFileParameter.boundaryTileLeft - queryParameters.fromBaseTileX;
+            long offsetY = queryParameters.fromBlockY + subFileParameter.boundaryTileTop - queryParameters.fromBaseTileY;
 
             int w = (int) (Tile.SIZE / (numSubX + 1));
             int h = (int) (Tile.SIZE / (numSubY + 1));
 
             if (currentCol > 0)
-                xSmin = xmin = (int) ((currentCol + (isLeftBorder ? numDifX : 0)) * w);
+                xSmin = xmin = (int) ((currentCol + offsetX) * w);
 
             if (currentCol < numCols)
-                xSmax = xmax = (int) ((currentCol + (isLeftBorder ? numDifX : 0)) * w + w);
+                xSmax = xmax = (int) ((currentCol + offsetX) * w + w);
 
             if (currentRow > 0)
-                ySmin = ymin = (int) ((currentRow + (isTopBorder ? numDifY : 0)) * h);
+                ySmin = ymin = (int) ((currentRow + offsetY) * h);
 
             if (currentRow < numRows)
-                ySmax = ymax = (int) ((currentRow + (isTopBorder ? numDifY : 0)) * h + h);
+                ySmax = ymax = (int) ((currentRow + offsetY) * h + h);
         }
         mTileClipper.setRect(xmin, ymin, xmax, ymax);
         mTileSeparator.setRect(xSmin, ySmin, xSmax, ySmax);
