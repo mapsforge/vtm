@@ -24,6 +24,15 @@
         </xs:restriction>
     </xs:simpleType>
 
+    <xs:simpleType name="display">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="never" />
+            <xs:enumeration value="ifspace" />
+            <xs:enumeration value="order" />
+            <xs:enumeration value="always" />
+        </xs:restriction>
+    </xs:simpleType>
+
     <xs:simpleType name="elementList">
         <xs:restriction base="xs:string">
             <xs:enumeration value="node" />
@@ -242,6 +251,7 @@
 
         <!-- symbols on lines -->
         <xs:attribute name="billboard" default="false" type="xs:boolean" use="optional" />
+        <xs:attribute name="display" default="ifspace" type="tns:display" use="optional" />
         <xs:attribute name="repeat" default="false" type="xs:boolean" use="optional" />
         <xs:attribute name="repeat-gap" default="200" type="xs:float" use="optional" />
         <xs:attribute name="repeat-start" default="30" type="xs:float" use="optional" />
