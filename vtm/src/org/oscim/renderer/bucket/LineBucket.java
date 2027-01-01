@@ -381,7 +381,14 @@ public class LineBucket extends RenderBucket {
             double dotp = (vNextX * vPrevX + vNextY * vPrevY);
 
             //log.debug("acos " + dotp);
-            if (dotp > 0.65) {
+            if (dotp > 0.999) {
+                /* turns back: a miter would have no limit. End flat at
+                 * this point and start again from it */
+                numVertices += 2;
+                addVertex(vertices, curX, curY, vPrevX, vPrevY, -vPrevX, -vPrevY);
+                vPrevX = -vNextX;
+                vPrevY = -vNextY;
+            } else if (dotp > 0.65) {
                 /* add bevel join to avoid miter going to infinity */
                 numVertices += 2;
 
@@ -391,33 +398,13 @@ public class LineBucket extends RenderBucket {
                 //log.debug("back " + (mMinDist * 2 / Math.sin(cos + Math.PI / 2)));
 
                 float px, py;
-                if (dotp > 0.999) {
-                    /* 360 degree angle, set points aside */
-                    ux = vPrevX + vNextX;
-                    uy = vPrevY + vNextY;
-                    a = vNextX * uy - vNextY * ux;
-                    if (a < 0.1 && a > -0.1) {
-                        /* Almost straight */
-                        ux = -vNextY;
-                        uy = vNextX;
-                    } else {
-                        ux /= a;
-                        uy /= a;
-                    }
-                    //log.debug("aside " + a + " " + ux + " " + uy);
-                    px = curX - ux * mMinBevel;
-                    py = curY - uy * mMinBevel;
-                    curX = curX + ux * mMinBevel;
-                    curY = curY + uy * mMinBevel;
-                } else {
-                    //log.debug("back");
-                    /* go back by min dist */
-                    px = curX + vPrevX * mMinBevel;
-                    py = curY + vPrevY * mMinBevel;
-                    /* go forward by min dist */
-                    curX = curX + vNextX * mMinBevel;
-                    curY = curY + vNextY * mMinBevel;
-                }
+                //log.debug("back");
+                /* go back by min dist */
+                px = curX + vPrevX * mMinBevel;
+                py = curY + vPrevY * mMinBevel;
+                /* go forward by min dist */
+                curX = curX + vNextX * mMinBevel;
+                curY = curY + vNextY * mMinBevel;
 
                 /* unit vector pointing forward to next node */
                 vNextX = curX - px;
