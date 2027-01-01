@@ -48,6 +48,11 @@ public abstract class TileRenderer extends LayerRenderer {
     protected int mOverdrawColor;
     protected float mLayerAlpha;
 
+    /**
+     * Zoom levels between the tiles and the view up to which each tile in view is looked up.
+     */
+    private static final int MAX_ZOOM_DIFF = 4;
+
     private int mUploadSerial;
 
     public TileRenderer() {
@@ -113,7 +118,13 @@ public abstract class TileRenderer extends LayerRenderer {
                     tiles[i].isVisible = false;
 
                 /* check visibile tiles */
-                mScanBox.scan(v.pos.x, v.pos.y, v.pos.scale, tileZoom, v.plane);
+                if (tileZoom - v.pos.zoomLevel > MAX_ZOOM_DIFF)
+                    /* the view has jumped far out: the tiles are all close to each other, and the box
+                     * would cover millions of them */
+                    for (int i = 0; i < mDrawTiles.cnt; i++)
+                        tiles[i].isVisible = true;
+                else
+                    mScanBox.scan(v.pos.x, v.pos.y, v.pos.scale, tileZoom, v.plane);
             }
         }
         /* prepare tiles for rendering */
