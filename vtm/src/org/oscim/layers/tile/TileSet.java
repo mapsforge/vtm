@@ -41,6 +41,13 @@ public final class TileSet {
         tiles = new MapTile[numTiles];
     }
 
+    /**
+     * @return update counter of the tiles, 0 after they were released
+     */
+    public int getSerial() {
+        return serial;
+    }
+
     public MapTile getTile(int x, int y) {
         for (int i = 0; i < cnt; i++)
             if (tiles[i].tileX == x && tiles[i].tileY == y)
