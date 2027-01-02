@@ -55,11 +55,17 @@ public abstract class SimpleWorker<T> implements Runnable {
                 return;
             }
 
-            // FIXME: mTaskTodo == null?
-            if (mDelayed || mTaskTodo == null) {
+            if (mTaskTodo == null) {
+                /* The last result was not fetched yet, so there is no task to work on. poll() submits
+                 * again. Trying until then would keep a thread busy, forever when nothing is drawn. */
+                mDelayed = false;
+                mRunning = false;
+                mWait = true;
+                return;
+            }
 
-                if (mDelayed && mTaskTodo != null)
-                    onMainLoop(mTaskTodo);
+            if (mDelayed) {
+                onMainLoop(mTaskTodo);
 
                 // entered on main-loop
                 mDelayed = false;
