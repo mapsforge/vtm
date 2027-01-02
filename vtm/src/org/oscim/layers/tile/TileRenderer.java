@@ -50,6 +50,8 @@ public abstract class TileRenderer extends LayerRenderer {
 
     /**
      * Zoom levels between the tiles and the view up to which each tile in view is looked up.
+     * Not a hard limit: near the date line, each further level makes the lookup about 4 times as
+     * expensive, and the tiles are too small by then for it to matter.
      */
     private static final int MAX_ZOOM_DIFF = 4;
 
