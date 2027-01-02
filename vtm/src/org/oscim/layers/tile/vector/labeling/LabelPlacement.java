@@ -59,6 +59,11 @@ public class LabelPlacement {
     private final LabelPool mPool = new LabelPool();
 
     private final TileSet mTileSet = new TileSet();
+    /**
+     * Of the tiles that the last labels were made from. Without it, two label layers would make each
+     * other draw again forever.
+     */
+    private int mTilesSerial = -1;
     private final TileRenderer mTileRenderer;
     private final Map mMap;
     private final ZoomLimiter mZoomLimiter;
@@ -313,10 +318,11 @@ public class LabelPlacement {
         /* get current tiles */
         int lastZoom = mZoom;
         mZoom = mTileRenderer.getVisibleTiles(mTileSet, true);
-        boolean changedTiles = mZoom != null;
+        /* releasing the tiles below resets their serial, so mZoom is never null then */
+        boolean changedTiles = mTileSet.getSerial() != mTilesSerial;
 
         // set to last zoom in case of tiles didn't change
-        if (!changedTiles)
+        if (mZoom == null)
             mZoom = lastZoom;
 
         if (mTileSet.cnt == 0) {
@@ -327,8 +333,10 @@ public class LabelPlacement {
         boolean changedPos = mMap.viewport().getMapPosition(pos);
 
         /* do not loop! */
-        if (!changedTiles && !changedPos)
+        if (!changedTiles && !changedPos) {
+            mTileRenderer.releaseTiles(mTileSet);
             return false;
+        }
 
         if (mZoom < mZoomLimiter.getMinZoom() || mZoom > mZoomLimiter.getMaxZoom())
             return false;
@@ -555,6 +563,7 @@ public class LabelPlacement {
         work.textLayer.labels = null;
 
         /* remove tile locks */
+        mTilesSerial = mTileSet.getSerial();
         mTileRenderer.releaseTiles(mTileSet);
 
         return true;
@@ -563,6 +572,7 @@ public class LabelPlacement {
     public void cleanup() {
         mLabels = (Label) mPool.releaseAll(mLabels);
         mTileSet.releaseTiles();
+        mTilesSerial = -1;
     }
 
     /**
