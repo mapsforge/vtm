@@ -27,7 +27,10 @@ import org.oscim.theme.IRenderTheme;
 import org.oscim.theme.RenderTheme;
 import org.oscim.theme.styles.*;
 import org.oscim.tiling.ITileDataSource;
+import org.oscim.tiling.OverzoomTileDataSource;
 import org.oscim.tiling.QueryResult;
+import org.oscim.tiling.source.mapfile.MapFile;
+import org.oscim.tiling.source.mapfile.MultiMapFile;
 import org.oscim.utils.Constants;
 
 import java.util.logging.Logger;
@@ -89,6 +92,18 @@ public class VectorTileLoader extends TileLoader implements RenderStyle.Callback
     public void cancel() {
         if (mTileDataSource != null)
             mTileDataSource.cancel();
+    }
+
+    /**
+     * Java closes the channel of a file when its reader is interrupted, and
+     * the loaders share the index of a Mapsforge map.
+     */
+    @Override
+    protected boolean isInterruptible() {
+        ITileDataSource dataSource = mTileDataSource;
+        if (dataSource instanceof OverzoomTileDataSource)
+            dataSource = ((OverzoomTileDataSource) dataSource).getDataSource();
+        return !(dataSource instanceof MapFile || dataSource instanceof MultiMapFile);
     }
 
     /**

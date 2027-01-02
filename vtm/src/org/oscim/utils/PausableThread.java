@@ -75,7 +75,10 @@ public abstract class PausableThread extends Thread {
     public final synchronized void pause() {
         if (!mShouldPause) {
             mShouldPause = true;
-            this.interrupt();
+            if (isInterruptible())
+                this.interrupt();
+            else
+                notifyAll();
         }
     }
 
@@ -189,4 +192,12 @@ public abstract class PausableThread extends Thread {
      * @return true if this thread has some work to do, false otherwise.
      */
     protected abstract boolean hasWork();
+
+    /**
+     * @return true if {@link #pause()} may interrupt the work of this thread, false if
+     * the thread has to finish it first. The default value is true.
+     */
+    protected boolean isInterruptible() {
+        return true;
+    }
 }
