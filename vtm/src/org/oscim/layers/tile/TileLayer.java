@@ -28,6 +28,10 @@ import org.oscim.tiling.TileSource;
 public abstract class TileLayer extends Layer implements UpdateListener {
 
     private int mNumLoaders = 4;
+    /**
+     * The layer was disabled at the last event, its tiles are updated as soon as it is enabled again.
+     */
+    private boolean mSkipped;
 
     /**
      * TileManager responsible for adding visible tiles
@@ -96,14 +100,20 @@ public abstract class TileLayer extends Layer implements UpdateListener {
                 tileRenderer().clearTiles();
                 mTileManager.init();
             }
+        } else if (event != Map.POSITION_EVENT && !mSkipped)
+            return;
 
-            if (mTileManager.update(mapPosition))
-                notifyLoaders();
-
-        } else if (event == Map.POSITION_EVENT) {
-            if (mTileManager.update(mapPosition))
-                notifyLoaders();
+        if (!isEnabled()) {
+            /* it isn't drawn, so nobody would use the tiles or free their bitmaps */
+            if (!mSkipped)
+                mTileManager.clearJobs();
+            mSkipped = true;
+            return;
         }
+        mSkipped = false;
+
+        if (mTileManager.update(mapPosition))
+            notifyLoaders();
     }
 
     @Override
