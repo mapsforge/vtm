@@ -223,8 +223,8 @@ public class OBB2D {
         float hh = height / 2;
 
         if (dy != 0) {
-            cx += vx * dy + vy * dy;
-            cy += -vy * dy + vx * dy;
+            cx += ux * dy;
+            cy += uy * dy;
         }
 
         vx *= hw;
@@ -233,17 +233,17 @@ public class OBB2D {
         ux *= hh;
         uy *= hh;
 
-        vec[CORNER_X] = cx - (vx - ux);
-        vec[CORNER_Y] = cy - (vy - uy);
+        vec[CORNER_X] = cx - vx - ux;
+        vec[CORNER_Y] = cy - vy - uy;
 
-        vec[CORNER_X + 2] = cx + (vx - ux);
-        vec[CORNER_Y + 2] = cy + (vy - uy);
+        vec[CORNER_X + 2] = cx + vx - ux;
+        vec[CORNER_Y + 2] = cy + vy - uy;
 
-        vec[CORNER_X + 4] = cx + (vx + ux);
-        vec[CORNER_Y + 4] = cy + (vy + uy);
+        vec[CORNER_X + 4] = cx + vx + ux;
+        vec[CORNER_Y + 4] = cy + vy + uy;
 
-        vec[CORNER_X + 6] = cx - (vx + ux);
-        vec[CORNER_Y + 6] = cy - (vy + uy);
+        vec[CORNER_X + 6] = cx - vx + ux;
+        vec[CORNER_Y + 6] = cy - vy + uy;
 
         computeAxes();
     }
