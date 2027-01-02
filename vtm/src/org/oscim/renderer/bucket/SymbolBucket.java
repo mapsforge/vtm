@@ -101,7 +101,7 @@ public final class SymbolBucket extends TextureBucket {
         TextureItem lastTexture = null;
 
         for (SymbolItem it = mSymbols.head(); it != null; ) {
-            int width = 0, height = 0;
+            float width = 0, height = 0;
             int x = 0;
             int y = 0;
 
@@ -154,6 +154,10 @@ public final class SymbolBucket extends TextureBucket {
             short v1 = (short) (COORD_SCALE * y);
             short u2 = (short) (COORD_SCALE * (x + width));
             short v2 = (short) (COORD_SCALE * (y + height));
+
+            /* scale only the size on screen, the texture coordinates above need the image size */
+            width *= it.scale;
+            height *= it.scale;
 
             PointF prevOffset = null;
             short x1 = 0, y1 = 0, x2 = 0, y2 = 0;

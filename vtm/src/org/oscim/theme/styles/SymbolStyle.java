@@ -23,6 +23,7 @@ package org.oscim.theme.styles;
 
 import org.oscim.backend.CanvasAdapter;
 import org.oscim.backend.canvas.Bitmap;
+import org.oscim.backend.canvas.Display;
 import org.oscim.renderer.atlas.TextureRegion;
 
 /**
@@ -47,6 +48,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
     public final float repeatStart;
     public final float repeatGap;
     public final boolean rotate;
+
+    public final Display display;
 
     /* lower is more important, drawn on top */
     public final int priority;
@@ -80,6 +83,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
         this.repeatGap = REPEAT_GAP_DEFAULT * CanvasAdapter.getScale();
         this.rotate = true;
 
+        this.display = Display.IFSPACE;
+
         this.priority = Integer.MAX_VALUE;
         this.order = 0;
     }
@@ -100,6 +105,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
         this.repeatStart = b.repeatStart;
         this.repeatGap = b.repeatGap;
         this.rotate = b.rotate;
+
+        this.display = b.display;
 
         this.priority = b.priority;
         this.order = b.order;
@@ -144,6 +151,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
         public float repeatGap;
         public boolean rotate;
 
+        public Display display;
+
         public int priority;
         public int order;
 
@@ -167,6 +176,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             this.repeatStart = other.repeatStart;
             this.repeatGap = other.repeatGap;
             this.rotate = other.rotate;
+
+            this.display = other.display;
 
             this.priority = other.priority;
             this.order = other.order;
@@ -193,6 +204,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             this.repeatStart = symbol.repeatStart;
             this.repeatGap = symbol.repeatGap;
             this.rotate = symbol.rotate;
+
+            this.display = symbol.display;
 
             this.priority = symbol.priority;
             this.order = symbol.order;
@@ -260,6 +273,11 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             return self();
         }
 
+        public T display(Display display) {
+            this.display = display;
+            return self();
+        }
+
         public T priority(int priority) {
             this.priority = priority;
             return self();
@@ -287,6 +305,8 @@ public final class SymbolStyle extends RenderStyle<SymbolStyle> {
             repeatStart = REPEAT_START_DEFAULT * CanvasAdapter.getScale();
             repeatGap = REPEAT_GAP_DEFAULT * CanvasAdapter.getScale();
             rotate = true;
+
+            display = Display.IFSPACE;
 
             priority = Integer.MAX_VALUE;
             order = 0;

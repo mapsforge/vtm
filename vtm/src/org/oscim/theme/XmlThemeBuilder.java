@@ -30,6 +30,7 @@ import org.oscim.backend.CanvasAdapter;
 import org.oscim.backend.canvas.Bitmap;
 import org.oscim.backend.canvas.Canvas;
 import org.oscim.backend.canvas.Color;
+import org.oscim.backend.canvas.Display;
 import org.oscim.backend.canvas.Paint.Cap;
 import org.oscim.backend.canvas.Paint.FontFamily;
 import org.oscim.backend.canvas.Paint.FontStyle;
@@ -1342,7 +1343,7 @@ public class XmlThemeBuilder {
                 b.rotate(Boolean.parseBoolean(value));
 
             else if ("display".equals(name))
-                ; // no-op
+                b.display = Display.valueOf(value.toUpperCase(Locale.ENGLISH));
 
             else if ("priority".equals(name)) {
                 b.priority = Integer.parseInt(value);

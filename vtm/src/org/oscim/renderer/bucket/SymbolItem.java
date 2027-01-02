@@ -41,6 +41,8 @@ public class SymbolItem extends Inlist<SymbolItem> {
             it.texRegion = null;
             it.offset = null;
             it.rotation = 0;
+            it.scaled = false;
+            it.scale = 1;
             it.priority = 0;
             it.order = 0;
             return true;
@@ -55,6 +57,10 @@ public class SymbolItem extends Inlist<SymbolItem> {
     public Bitmap bitmap;
     public PointF offset;
     public float rotation;
+    /* in a tile: size follows the map between zoom levels, as the distance to the next symbol does */
+    public boolean scaled;
+    /* size on screen; the same for all items with one bitmap */
+    public float scale = 1;
     /* drawing order, see SymbolBucket.addSymbol */
     public int priority;
     public int order;
